@@ -32,7 +32,7 @@
   --c-blue:#0A84FF;--c-orange:#FF9F0A;--c-purple:#BF5AF2;--c-pink:#FF375F;--c-teal:#40C8E0;--c-indigo:#5E5CE6;--c-red:#FF453A;--c-green:#30D158;--c-mint:#63E6E2;--c-brown:#AC8E68;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--label);overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;min-height:100lvh;background:var(--bg);color:var(--label);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:17px;line-height:22px;letter-spacing:-.022em}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 input,textarea{font:inherit;font-size:17px;color:var(--label);letter-spacing:inherit}
@@ -943,7 +943,16 @@ if(!data.theme)data.theme='auto';
 ui.date=today();
 catchUp();save();
 render({anim:true,top:true});
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+try{navigator.storage&&
+/* iOS PWA: viewport can come out shorter than the screen, so size the app to the full screen */
+function fitApp(){
+  const a=document.getElementById('app');
+  const sa=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(sa&&innerWidth<520){const h=Math.max(innerHeight,screen.height);a.style.height=h+'px';a.style.bottom='auto'}
+  else{a.style.height='';a.style.bottom=''}
+}
+fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,200));
+navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
